@@ -1,0 +1,39 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import ProjectCard from '@/components/ProjectCard.astro';
+
+const proyectos = (await getCollection('proyectos')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title="Proyectos"
+  description="Proyectos de la Fundación Territorios Patrimoniales en las regiones de Los Ríos, Coquimbo y Antofagasta."
+>
+  <PageHeader title="Proyectos" />
+  <section class="container projects-grid" aria-label="Listado de proyectos">
+    {proyectos.map((project) => <ProjectCard project={project} />)}
+  </section>
+</BaseLayout>
+
+<style>
+  .projects-grid {
+    display: grid;
+    gap: 4rem 2.5rem;
+    padding-bottom: var(--section-y);
+  }
+
+  @media (min-width: 40rem) {
+    .projects-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .projects-grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4rem 3rem;
+    }
+  }
+</style>

@@ -1,0 +1,247 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { Image } from 'astro:assets';
+import { getCollection, getEntry, render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Icon from '@/components/Icon.astro';
+import ProjectCard from '@/components/ProjectCard.astro';
+import { url } from '@/lib/url';
+
+export const getStaticPaths = (async () => {
+  const proyectos = await getCollection('proyectos');
+  return proyectos.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}) satisfies GetStaticPaths;
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const data = project.data;
+
+const publication = data.publication ? await getEntry(data.publication) : undefined;
+const others = (await getCollection('proyectos'))
+  .filter((p) => p.id !== project.id)
+  .sort((a, b) => a.data.order - b.data.order);
+
+const kicker = [data.category, data.place, data.period].filter(Boolean).join(' · ');
+---
+
+<BaseLayout title={data.title} description={data.summary} image={data.cover}>
+  <nav class="container breadcrumb" aria-label="Ruta de navegación">
+    <a href={url('/proyectos')}>Proyectos</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{data.place}</span>
+  </nav>
+
+  <article class="container project">
+    <div class="project-body">
+      <p class="kicker">{kicker}</p>
+      <h1>{data.fullTitle ?? data.title}</h1>
+
+      <div class="prose">
+        <Content />
+      </div>
+
+      <dl class="facts">
+        {
+          data.funding && (
+            <div>
+              <dt class="label">Financiamiento</dt>
+              <dd>{data.funding}</dd>
+            </div>
+          )
+        }
+        {
+          data.partners.length > 0 && (
+            <div>
+              <dt class="label">En alianza con</dt>
+              <dd>{data.partners.join(', ')}</dd>
+            </div>
+          )
+        }
+        {
+          data.award && (
+            <div>
+              <dt class="label">Reconocimiento</dt>
+              <dd>{data.award}</dd>
+            </div>
+          )
+        }
+      </dl>
+
+      {
+        publication && (
+          <div class="actions">
+            <a class="btn btn--primary" href={url(`/publicaciones/${publication.id}`)}>
+              Leer la publicación
+              <Icon name="arrow-right" />
+            </a>
+          </div>
+        )
+      }
+    </div>
+
+    <div class:list={['project-media', { 'has-gallery': data.gallery.length > 0 }]}>
+      <figure class="media-main">
+        <Image
+          src={data.cover}
+          alt={data.coverAlt}
+          widths={[600, 900, 1200]}
+          sizes="(min-width: 64rem) 46vw, 92vw"
+          loading="eager"
+        />
+      </figure>
+      {
+        data.gallery.map((item) => (
+          <figure class="media-thumb">
+            <Image
+              src={item.src}
+              alt={item.alt}
+              widths={[360, 540, 720]}
+              sizes="(min-width: 64rem) 22vw, 45vw"
+            />
+          </figure>
+        ))
+      }
+    </div>
+  </article>
+
+  <section class="section section--deep others" aria-labelledby="otros-title">
+    <div class="container">
+      <h2 id="otros-title">Otros proyectos</h2>
+      <div class="others-grid">
+        {others.map((p) => <ProjectCard project={p} headingLevel="h3" />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .breadcrumb {
+    display: flex;
+    gap: 0.6rem;
+    padding-top: 1rem;
+    font-size: 0.875rem;
+    color: var(--c-ink-soft);
+  }
+
+  .breadcrumb a {
+    text-decoration: none;
+  }
+
+  .breadcrumb a:hover {
+    text-decoration: underline;
+  }
+
+  .project {
+    display: grid;
+    gap: 3rem;
+    padding-top: 2rem;
+    padding-bottom: var(--section-y);
+  }
+
+  .kicker {
+    font-weight: 600;
+    font-size: var(--fs-small);
+  }
+
+  h1 {
+    margin-top: 1rem;
+    margin-bottom: 2rem;
+    font-size: clamp(1.9rem, 1.4rem + 1.8vw, 2.8rem);
+    line-height: 1.15;
+    color: var(--c-primary-strong);
+  }
+
+  .prose :global(h2) {
+    font-family: var(--f-body);
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+
+  .facts {
+    display: grid;
+    gap: 1.25rem;
+    margin: 2.5rem 0 0;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--c-line);
+  }
+
+  .facts dt {
+    color: var(--c-ink-soft);
+  }
+
+  .facts dd {
+    margin: 0.35rem 0 0;
+    font-size: var(--fs-small);
+  }
+
+  .actions {
+    margin-top: 2.5rem;
+  }
+
+  .project-media {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+
+  .project-media figure {
+    margin: 0;
+    overflow: hidden;
+    background: var(--c-bg-deep);
+  }
+
+  .project-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .media-main {
+    aspect-ratio: 16 / 10;
+  }
+
+  .media-thumb {
+    aspect-ratio: 4 / 3;
+  }
+
+  .has-gallery {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .has-gallery .media-main,
+  .has-gallery .media-thumb:nth-child(2):last-child {
+    grid-column: 1 / -1;
+  }
+
+  .has-gallery .media-thumb:nth-child(2):last-child {
+    aspect-ratio: 16 / 9;
+  }
+
+  @media (min-width: 64rem) {
+    .project {
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+    }
+
+    .project-media {
+      position: sticky;
+      top: 2rem;
+      align-self: start;
+    }
+  }
+
+  .others h2 {
+    margin-bottom: 2.5rem;
+  }
+
+  .others-grid {
+    display: grid;
+    gap: 3rem 2.5rem;
+  }
+
+  @media (min-width: 40rem) {
+    .others-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

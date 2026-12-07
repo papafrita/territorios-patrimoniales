@@ -1,0 +1,101 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import Icon from '@/components/Icon.astro';
+import { documentos } from '@/data/transparencia';
+
+const ordered = [...documentos].sort((a, b) => b.year - a.year);
+---
+
+<BaseLayout
+  title="Transparencia"
+  description="Proyectos y fondos adjudicados por la Fundación Territorios Patrimoniales, con su documentación pública."
+>
+  <PageHeader
+    title="Transparencia"
+    lead="Proyectos y fondos en los que participa la Fundación, con su documentación de respaldo."
+  />
+
+  <section class="container docs" aria-label="Documentos de transparencia">
+    <ul>
+      {
+        ordered.map((doc) => (
+          <li class="doc reveal">
+            <h2>{doc.title}</h2>
+            <div class="doc-meta">
+              <p>
+                <span class="label year">{doc.year}</span>
+                {doc.entity}
+              </p>
+              {doc.url ? (
+                <a class="btn" href={doc.url} target="_blank" rel="noopener noreferrer">
+                  <Icon name="document" />
+                  Consultar documento
+                  <span class="visually-hidden">(se abre en una pestaña nueva)</span>
+                </a>
+              ) : (
+                <span class="btn" aria-disabled="true">
+                  Documento en preparación
+                </span>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .docs {
+    padding-bottom: var(--section-y);
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .doc {
+    display: grid;
+    gap: 1.25rem;
+    padding-block: 1.75rem 2.25rem;
+    border-top: 2px solid var(--c-accent);
+  }
+
+  .doc h2 {
+    font-size: var(--fs-h3);
+    line-height: 1.25;
+  }
+
+  .doc-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+    font-size: var(--fs-small);
+  }
+
+  .year {
+    display: inline-block;
+    margin-right: 0.6rem;
+    font-weight: 700;
+    color: var(--c-primary-ink);
+  }
+
+  @media (min-width: 56rem) {
+    .doc {
+      grid-template-columns: 1.5fr 1fr;
+      gap: 3rem;
+    }
+
+    .doc-meta {
+      align-items: stretch;
+    }
+
+    .doc-meta .btn {
+      align-self: flex-end;
+    }
+  }
+</style>

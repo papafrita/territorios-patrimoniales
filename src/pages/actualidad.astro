@@ -1,0 +1,115 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import NewsCard from '@/components/NewsCard.astro';
+import Icon from '@/components/Icon.astro';
+import { noticias, prensa } from '@/data/noticias';
+import { formatDate } from '@/lib/format';
+
+const ordered = [...noticias].sort((a, b) => b.date.localeCompare(a.date));
+---
+
+<BaseLayout
+  title="Actualidad"
+  description="Noticias, actividades y apariciones en prensa de la Fundación Territorios Patrimoniales."
+>
+  <PageHeader title="Actualidad" />
+
+  <section class="container news-grid" aria-label="Noticias">
+    {ordered.map((item) => <NewsCard item={item} />)}
+  </section>
+
+  <section id="prensa" class="section section--deep press" aria-labelledby="prensa-title">
+    <div class="container">
+      <h2 id="prensa-title">Prensa</h2>
+      <ul class="press-list">
+        {
+          prensa.map((item) => (
+            <li class="press-item reveal">
+              <h3>{item.title}</h3>
+              <div class="press-meta">
+                <p>
+                  <strong>{item.medium}</strong> ·{' '}
+                  <time datetime={item.date}>{formatDate(item.date)}</time>
+                </p>
+                <p>{item.text}</p>
+                {item.url && (
+                  <a class="link-arrow" href={item.url} target="_blank" rel="noopener noreferrer">
+                    Ver recurso
+                    <Icon name="external" />
+                    <span class="visually-hidden">(se abre en una pestaña nueva)</span>
+                  </a>
+                )}
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .news-grid {
+    display: grid;
+    gap: 3.5rem 2.5rem;
+    padding-bottom: var(--section-y);
+  }
+
+  @media (min-width: 40rem) {
+    .news-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .news-grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4rem 3rem;
+    }
+  }
+
+  .press h2 {
+    margin-bottom: 2rem;
+    font-size: var(--fs-h1);
+    color: var(--c-primary-strong);
+  }
+
+  .press-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .press-item {
+    display: grid;
+    gap: 1rem;
+    padding-block: 1.75rem;
+    border-top: 2px solid var(--c-accent);
+  }
+
+  .press-item h3 {
+    font-size: var(--fs-h3);
+    line-height: 1.25;
+  }
+
+  .press-meta {
+    font-size: var(--fs-small);
+  }
+
+  .press-meta p + p {
+    margin-top: 0.5rem;
+    color: var(--c-ink-soft);
+  }
+
+  .press-meta .link-arrow {
+    margin-top: 1rem;
+  }
+
+  @media (min-width: 56rem) {
+    .press-item {
+      grid-template-columns: 1.5fr 1fr;
+      gap: 3rem;
+    }
+  }
+</style>

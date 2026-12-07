@@ -1,0 +1,218 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Icon from '@/components/Icon.astro';
+import { url } from '@/lib/url';
+import { lineasDeTrabajo } from '@/data/lineas';
+import { pad } from '@/lib/format';
+
+let counter = 0;
+const grupos = lineasDeTrabajo.map((grupo) => ({
+  ...grupo,
+  lineas: grupo.lineas.map((linea) => ({ ...linea, n: ++counter })),
+}));
+---
+
+<BaseLayout
+  title="Qué hacemos"
+  description="Líneas de trabajo de la Fundación Territorios Patrimoniales: protección, educación, investigación, patrimonio intangible, cooperación y divulgación."
+>
+  <header class="container page-head">
+    <h1>Qué <strong>hacemos</strong></h1>
+    <nav class="toc" aria-label="Líneas de trabajo">
+      <ol>
+        {
+          grupos.flatMap((grupo) =>
+            grupo.lineas.map((linea) => (
+              <li>
+                <a href={`#${linea.id}`}>
+                  <span class="label">{pad(linea.n)}</span>
+                  {linea.title}
+                </a>
+              </li>
+            )),
+          )
+        }
+      </ol>
+    </nav>
+  </header>
+
+  {
+    grupos.map((grupo) => (
+      <section class="group" aria-labelledby={`grupo-${grupo.id}`}>
+        <div class="container group-head">
+          <span class="group-rule" aria-hidden="true" />
+          <h2 id={`grupo-${grupo.id}`} class="group-title">
+            {grupo.title}
+          </h2>
+        </div>
+        <div class:list={['group-media', { 'is-grayscale': grupo.grayscale }]}>
+          <Image src={grupo.image} alt={grupo.alt} widths={[640, 1024, 1600, 1920]} sizes="100vw" />
+        </div>
+        <div class="container group-lines">
+          {grupo.lineas.map((linea) => (
+            <article id={linea.id} class="line reveal">
+              <p class="label line-number">{pad(linea.n)}</p>
+              <h3>{linea.title}</h3>
+              <p>{linea.text}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))
+  }
+
+  <section class="section section--tight more">
+    <div class="container more-inner">
+      <p>Conoce cómo estas líneas se cruzan en el territorio.</p>
+      <a class="btn" href={url('/proyectos')}>Ver proyectos <Icon name="arrow-right" /></a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding-top: clamp(1.5rem, 4vw, 3rem);
+    padding-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  h1 {
+    font-size: var(--fs-h1);
+    color: var(--c-primary-strong);
+  }
+
+  h1 strong {
+    font-weight: 600;
+  }
+
+  .toc ol {
+    display: grid;
+    gap: 0.5rem 2.5rem;
+    list-style: none;
+    margin: 2rem 0 0;
+    padding: 0;
+    max-width: 56rem;
+  }
+
+  .toc a {
+    display: flex;
+    gap: 0.9rem;
+    align-items: baseline;
+    padding-block: 0.45rem;
+    border-bottom: 1px solid var(--c-line);
+    font-size: var(--fs-small);
+    text-decoration: none;
+  }
+
+  .toc a:hover {
+    color: var(--c-primary-ink);
+  }
+
+  .toc .label {
+    color: var(--c-primary-ink);
+  }
+
+  @media (min-width: 48rem) {
+    .toc ol {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .group {
+    padding-top: clamp(2rem, 4vw, 3rem);
+  }
+
+  .group-head {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .group-rule {
+    width: 3rem;
+    height: 4px;
+    background: var(--c-accent);
+  }
+
+  .group-title {
+    font-size: var(--fs-h3);
+  }
+
+  .group-media {
+    height: clamp(12rem, 24vw, 20rem);
+    overflow: hidden;
+    background: var(--c-bg-deep);
+  }
+
+  .group-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .is-grayscale img {
+    filter: grayscale(1);
+  }
+
+  .group-lines {
+    display: grid;
+    gap: 2.5rem 4rem;
+    padding-top: 2.5rem;
+    padding-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .line {
+    position: relative;
+    padding-left: 1.5rem;
+    border-left: 1px solid var(--c-ink);
+  }
+
+  .line-number {
+    color: var(--c-primary-ink);
+  }
+
+  .line h3 {
+    margin-top: 0.5rem;
+    font-family: var(--f-body);
+    font-size: 1.3rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .line p:last-child {
+    margin-top: 1rem;
+    max-width: 52ch;
+    font-family: var(--f-head);
+    font-size: 1.125rem;
+    line-height: 1.55;
+  }
+
+  @media (min-width: 56rem) {
+    .group-lines {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .line {
+      margin-top: -5.5rem;
+      padding-top: 5.5rem;
+    }
+  }
+
+  .more {
+    border-top: 1px solid var(--c-line);
+  }
+
+  .more-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .more p {
+    font-family: var(--f-head);
+    font-size: var(--fs-h3);
+  }
+</style>

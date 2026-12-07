@@ -1,0 +1,370 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Contours from '@/components/Contours.astro';
+import Icon from '@/components/Icon.astro';
+import { url } from '@/lib/url';
+import { vision, visionHighlight, mision, valores, objetivos } from '@/data/fundacion';
+
+const [visionBefore, visionAfter] = vision.split(visionHighlight);
+const valueTones = ['#dcc9ba', '#d9b9a1', '#d6a989', '#d49871', '#d8824d', '#d76c2f'];
+const [registrar, transmitir, conservar, vincular] = objetivos;
+---
+
+<BaseLayout
+  title="Nosotros"
+  description="Visión, misión, valores y objetivos de la Fundación Territorios Patrimoniales."
+>
+  <!-- Visión y misión -->
+  <section class="section intro" aria-labelledby="vision-title">
+    <Contours class="intro-contours" />
+    <div class="container intro-grid">
+      <div>
+        <h1 id="vision-title" class="label intro-label">Nosotros · Visión</h1>
+        <blockquote class="vision">
+          <p>«{visionBefore}<strong>{visionHighlight}</strong>{visionAfter}»</p>
+        </blockquote>
+      </div>
+      <div class="mission">
+        <h2 class="mission-title">Misión</h2>
+        <p>{mision}</p>
+        <ul class="intro-links">
+          <li><a class="link-arrow" href={url('/#equipo')}>Equipo fundador <Icon name="arrow-right" /></a></li>
+          <li>
+            <a class="link-arrow" href={url('/#equipo-colaborador')}>
+              Equipo colaborador <Icon name="arrow-right" />
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Valores -->
+  <section id="valores" class="section values" aria-labelledby="valores-title">
+    <div class="container">
+      <h2 id="valores-title" class="section-title">Nuestros valores</h2>
+      <ol class="values-grid">
+        {
+          valores.map((valor, i) => (
+            <li class="value reveal" style={`--tone: ${valueTones[i]}`}>
+              <div class="value-text">
+                <h3>{valor.title}</h3>
+                <p>{valor.text}</p>
+              </div>
+              <div class="value-media">
+                <Image
+                  src={valor.image}
+                  alt={valor.alt}
+                  widths={[240, 360, 480]}
+                  sizes="(min-width: 72rem) 190px, (min-width: 40rem) 30vw, 92vw"
+                />
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Objetivos -->
+  <section id="objetivos" class="section objectives" aria-labelledby="objetivos-title">
+    <div class="container">
+      <h2 id="objetivos-title" class="section-title">Objetivos</h2>
+      <div class="objectives-diagram">
+        <div class="obj obj--tl reveal">
+          <h3>{registrar.title}</h3>
+          <p>{registrar.text}</p>
+        </div>
+        <div class="obj obj--tr reveal">
+          <h3>{transmitir.title}</h3>
+          <p>{transmitir.text}</p>
+        </div>
+        <div class="obj obj--bl reveal">
+          <h3>{conservar.title}</h3>
+          <p>{conservar.text}</p>
+        </div>
+        <div class="obj obj--br reveal">
+          <h3>{vincular.title}</h3>
+          <p>{vincular.text}</p>
+        </div>
+        <div class="diagram-art" aria-hidden="true">
+          <Contours />
+          <svg class="dots" viewBox="0 0 600 600">
+            <circle cx="118" cy="168" r="17"></circle>
+            <circle cx="500" cy="200" r="17"></circle>
+            <circle cx="96" cy="440" r="17"></circle>
+            <circle cx="520" cy="420" r="17"></circle>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .section-title {
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+    font-size: var(--fs-h1);
+    color: var(--c-primary-strong);
+  }
+
+  /* ---------- Visión y misión ---------- */
+  .intro {
+    overflow: hidden;
+    padding-top: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  .intro-contours {
+    position: absolute;
+    right: -16%;
+    top: 0;
+    width: min(70vw, 640px);
+    opacity: 0.85;
+  }
+
+  .intro-grid {
+    position: relative;
+    display: grid;
+    gap: 3rem;
+  }
+
+  .intro-label {
+    margin-bottom: 1.5rem;
+    font-family: var(--f-label);
+    color: var(--c-ink-soft);
+  }
+
+  .vision {
+    margin: 0;
+  }
+
+  .vision p {
+    max-width: 20ch;
+    font-family: var(--f-head);
+    font-size: clamp(2rem, 1.4rem + 2.6vw, 3.4rem);
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    color: var(--c-primary-strong);
+  }
+
+  .vision strong {
+    font-weight: 600;
+  }
+
+  .mission {
+    max-width: 32rem;
+    align-self: end;
+  }
+
+  .mission-title {
+    margin-bottom: 1rem;
+    font-family: var(--f-body);
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+
+  .mission p {
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+
+  .intro-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2.5rem;
+    list-style: none;
+    margin: 2.5rem 0 0;
+    padding: 0;
+  }
+
+  @media (min-width: 64rem) {
+    .intro-grid {
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 5rem;
+    }
+  }
+
+  /* ---------- Valores ---------- */
+  .values-grid {
+    display: grid;
+    gap: 2px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .value {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 1.25rem 1rem 1rem;
+    background: var(--tone);
+  }
+
+  .value h3 {
+    font-family: var(--f-body);
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  .value p {
+    margin-top: 0.6rem;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  .value-media {
+    margin-top: auto;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+  }
+
+  .value-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media (min-width: 40rem) {
+    .values-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 56rem) {
+    .values-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (min-width: 72rem) {
+    .values-grid {
+      grid-template-columns: repeat(6, 1fr);
+    }
+
+    .value {
+      min-height: 30rem;
+    }
+  }
+
+  /* ---------- Objetivos ---------- */
+  .objectives {
+    overflow: hidden;
+  }
+
+  .objectives-diagram {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .obj {
+    position: relative;
+    padding-left: 1.75rem;
+  }
+
+  .obj::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.35rem;
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 50%;
+    background: var(--c-accent);
+  }
+
+  .obj h3 {
+    font-family: var(--f-body);
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+
+  .obj p {
+    margin-top: 0.6rem;
+    max-width: 26ch;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    color: var(--c-ink-soft);
+  }
+
+  .diagram-art {
+    display: none;
+  }
+
+  @media (min-width: 56rem) {
+    .objectives-diagram {
+      position: relative;
+      grid-template-columns: 1fr minmax(20rem, 1.3fr) 1fr;
+      grid-template-rows: auto auto;
+      align-items: center;
+      gap: 4rem 2rem;
+      min-height: 34rem;
+    }
+
+    .diagram-art {
+      display: block;
+      position: relative;
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      width: 100%;
+      max-width: 34rem;
+      justify-self: center;
+    }
+
+    .diagram-art :global(.contours) {
+      width: 100%;
+    }
+
+    .dots {
+      position: absolute;
+      inset: 0;
+      fill: var(--c-accent);
+    }
+
+    .obj {
+      padding-left: 0;
+    }
+
+    .obj::before {
+      display: none;
+    }
+
+    .obj--tl {
+      grid-column: 1;
+      grid-row: 1;
+      text-align: right;
+      justify-self: end;
+      align-self: start;
+      margin-top: 2rem;
+    }
+
+    .obj--tl p,
+    .obj--bl p {
+      margin-left: auto;
+    }
+
+    .obj--bl {
+      grid-column: 1;
+      grid-row: 2;
+      text-align: right;
+      justify-self: end;
+      align-self: end;
+      margin-bottom: 3rem;
+    }
+
+    .obj--tr {
+      grid-column: 3;
+      grid-row: 1;
+      align-self: start;
+      margin-top: 4rem;
+    }
+
+    .obj--br {
+      grid-column: 3;
+      grid-row: 2;
+      align-self: end;
+      margin-bottom: 4rem;
+    }
+  }
+</style>

@@ -1,0 +1,182 @@
+---
+import { Image } from 'astro:assets';
+import logo from '@/assets/marca/logo.png';
+import Icon from './Icon.astro';
+import { mainNav, utilityNav, site } from '@/data/site';
+import { url } from '@/lib/url';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <Image src={logo} alt={site.name} width={220} widths={[220, 440]} sizes="220px" />
+      <p>{site.description}</p>
+    </div>
+
+    <nav class="footer-nav" aria-label="Mapa del sitio">
+      <h2 class="label">Sitio</h2>
+      <ul>
+        {
+          [...mainNav, ...utilityNav].map((item) => (
+            <li>
+              <a href={url(item.href)}>{item.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="footer-contact">
+      <h2 class="label">Contacto</h2>
+      <a class="footer-mail" href={`mailto:${site.email}`}>
+        <Icon name="mail" />
+        {site.email}
+      </a>
+      {
+        site.offices.map((office) => (
+          <address>
+            <Icon name="pin" />
+            <span>
+              {office.address}
+              <br />
+              {office.city}, {office.region}
+            </span>
+          </address>
+        ))
+      }
+    </div>
+
+    <div class="footer-social">
+      <h2 class="label">Síguenos</h2>
+      <ul>
+        {
+          site.social.map((network) => (
+            <li>
+              <a href={network.url} target="_blank" rel="noopener noreferrer">
+                <Icon name={network.name === 'Instagram' ? 'instagram' : 'linkedin'} />
+                {network.name}
+                <span class="visually-hidden">(se abre en una pestaña nueva)</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <p>© {year} {site.name}</p>
+    <a href={url('/transparencia')}>Transparencia</a>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: auto;
+    padding-top: clamp(3.5rem, 6vw, 5rem);
+    background: var(--c-ink);
+    color: #e7e2de;
+  }
+
+  .footer-grid {
+    display: grid;
+    gap: 2.5rem;
+    grid-template-columns: 1fr;
+  }
+
+  .footer-brand img {
+    width: 200px;
+    height: auto;
+    /* El logo tiene texto gris oscuro: sobre fondo oscuro se usa en blanco */
+    filter: brightness(0) invert(1);
+    opacity: 0.92;
+  }
+
+  .footer-brand p {
+    max-width: 30ch;
+    margin-top: 1.25rem;
+    font-size: var(--fs-small);
+    color: #bdb6b1;
+  }
+
+  h2.label {
+    margin-bottom: 1rem;
+    font-family: var(--f-label);
+    font-size: var(--fs-label);
+    color: #f3a77c;
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  li + li {
+    margin-top: 0.4rem;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: #fff;
+    text-decoration: underline;
+  }
+
+  .footer-contact,
+  .footer-social a {
+    font-size: var(--fs-small);
+  }
+
+  .footer-mail,
+  address,
+  .footer-social a {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+  }
+
+  address {
+    margin-top: 1rem;
+    font-style: normal;
+    color: #bdb6b1;
+    line-height: 1.5;
+  }
+
+  .footer-contact :global(svg),
+  .footer-social :global(svg) {
+    flex: none;
+    width: 1.15rem;
+    margin-top: 0.15rem;
+  }
+
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 3.5rem;
+    padding-block: 1.5rem;
+    border-top: 1px solid rgb(255 255 255 / 0.14);
+    font-size: 0.8125rem;
+    color: #a39c97;
+  }
+
+  @media (min-width: 40rem) {
+    .footer-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .footer-grid {
+      grid-template-columns: 1.4fr 0.8fr 1.3fr 0.8fr;
+      gap: 3rem;
+    }
+  }
+</style>

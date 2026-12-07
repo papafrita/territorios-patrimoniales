@@ -1,0 +1,148 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ContactForm from '@/components/ContactForm.astro';
+import Contours from '@/components/Contours.astro';
+import Icon from '@/components/Icon.astro';
+import { site } from '@/data/site';
+---
+
+<BaseLayout
+  title="Contacto"
+  description="Conversemos sobre el patrimonio de tu comunidad. Escríbenos a la Fundación Territorios Patrimoniales."
+>
+  <section class="section contact" aria-labelledby="contacto-title">
+    <Contours class="contact-contours" />
+    <div class="container contact-grid">
+      <div class="contact-intro">
+        <h1 id="contacto-title">
+          Conversemos <strong>sobre el patrimonio</strong> de tu comunidad.
+        </h1>
+
+        <dl class="contact-info">
+          <div>
+            <dt class="label">Correo</dt>
+            <dd>
+              <a href={`mailto:${site.email}`}>{site.email}</a>
+            </dd>
+          </div>
+          {
+            site.offices.map((office) => (
+              <div>
+                <dt class="label">{office.city}</dt>
+                <dd>
+                  <address>
+                    {office.address}
+                    <br />
+                    {office.region}
+                  </address>
+                </dd>
+              </div>
+            ))
+          }
+          <div>
+            <dt class="label">Síguenos</dt>
+            <dd class="social">
+              {
+                site.social.map((network) => (
+                  <a href={network.url} target="_blank" rel="noopener noreferrer">
+                    <Icon name={network.name === 'Instagram' ? 'instagram' : 'linkedin'} />
+                    {network.name}
+                    <span class="visually-hidden">(se abre en una pestaña nueva)</span>
+                  </a>
+                ))
+              }
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <ContactForm />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .contact {
+    overflow: hidden;
+    padding-top: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  .contact-contours {
+    position: absolute;
+    right: -10%;
+    bottom: -20%;
+    width: min(70vw, 620px);
+    opacity: 0.85;
+  }
+
+  .contact-grid {
+    position: relative;
+    display: grid;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  h1 {
+    max-width: 13ch;
+    font-size: var(--fs-h1);
+    line-height: 1.08;
+  }
+
+  h1 strong {
+    font-weight: 600;
+    color: var(--c-primary-strong);
+  }
+
+  .contact-info {
+    display: grid;
+    gap: 1.5rem;
+    margin: 3rem 0 0;
+  }
+
+  .contact-info dt {
+    color: var(--c-ink-soft);
+  }
+
+  .contact-info dd {
+    margin: 0.35rem 0 0;
+  }
+
+  address {
+    font-style: normal;
+  }
+
+  .social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+  }
+
+  .social a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .social a:hover {
+    text-decoration: underline;
+  }
+
+  .social :global(svg) {
+    width: 1.2rem;
+  }
+
+  @media (min-width: 40rem) {
+    .contact-info {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .contact-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+    }
+  }
+</style>

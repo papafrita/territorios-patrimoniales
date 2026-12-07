@@ -1,0 +1,39 @@
+---
+interface Props {
+  title: string;
+  kicker?: string;
+  lead?: string;
+}
+
+const { title, kicker, lead } = Astro.props;
+---
+
+<header class="page-header container">
+  {kicker && <p class="label kicker">{kicker}</p>}
+  <h1>{title}</h1>
+  {lead && <p class="lead">{lead}</p>}
+  <slot />
+</header>
+
+<style>
+  .page-header {
+    padding-top: clamp(1.5rem, 4vw, 3.5rem);
+    padding-bottom: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .kicker {
+    margin-bottom: 1rem;
+    color: var(--c-ink-soft);
+  }
+
+  h1 {
+    font-size: var(--fs-h1);
+    color: var(--c-primary-strong);
+  }
+
+  .lead {
+    max-width: 48ch;
+    margin-top: 1.25rem;
+    color: var(--c-ink-soft);
+  }
+</style>

@@ -1,0 +1,210 @@
+---
+import { site } from '@/data/site';
+
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? '';
+---
+
+<form
+  class="contact-form"
+  action={endpoint || `mailto:${site.email}`}
+  method="post"
+  data-contact-form
+  data-endpoint={endpoint}
+  data-email={site.email}
+  novalidate
+>
+  <h2 class="label form-title">Contacto</h2>
+
+  <div class="field">
+    <label for="cf-nombre">Nombre <span aria-hidden="true">*</span></label>
+    <input id="cf-nombre" name="nombre" type="text" autocomplete="name" required />
+    <p class="error" id="cf-nombre-error" hidden>Escribe tu nombre.</p>
+  </div>
+
+  <div class="field">
+    <label for="cf-correo">Correo electrónico <span aria-hidden="true">*</span></label>
+    <input id="cf-correo" name="correo" type="email" autocomplete="email" required />
+    <p class="error" id="cf-correo-error" hidden>Escribe un correo válido.</p>
+  </div>
+
+  <div class="field">
+    <label for="cf-mensaje">Mensaje <span aria-hidden="true">*</span></label>
+    <textarea id="cf-mensaje" name="mensaje" rows="5" required></textarea>
+    <p class="error" id="cf-mensaje-error" hidden>Escribe tu mensaje.</p>
+  </div>
+
+  <div class="hp" aria-hidden="true">
+    <label for="cf-web">No completar</label>
+    <input id="cf-web" name="_gotcha" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <p class="required-note">* Campos obligatorios</p>
+
+  <button class="btn btn--primary" type="submit">Enviar</button>
+
+  <p class="status" role="status" aria-live="polite" data-status></p>
+</form>
+
+<style>
+  .contact-form {
+    padding: clamp(1.75rem, 4vw, 2.75rem);
+    background: var(--c-surface);
+    box-shadow: 0 30px 60px -40px rgb(27 32 36 / 0.45);
+  }
+
+  .form-title {
+    margin-bottom: 1.75rem;
+    font-family: var(--f-label);
+    font-size: var(--fs-label);
+    color: var(--c-ink-soft);
+  }
+
+  .field + .field {
+    margin-top: 1.5rem;
+  }
+
+  label {
+    display: block;
+    font-size: var(--fs-small);
+    font-weight: 500;
+  }
+
+  input,
+  textarea {
+    display: block;
+    width: 100%;
+    margin-top: 0.35rem;
+    padding: 0.6rem 0;
+    border: 0;
+    border-bottom: 1px solid var(--c-ink);
+    border-radius: 0;
+    background: transparent;
+    color: var(--c-ink);
+    font: inherit;
+    resize: vertical;
+  }
+
+  input:focus,
+  textarea:focus {
+    outline: none;
+    border-bottom: 2px solid var(--c-primary-strong);
+    margin-bottom: -1px;
+  }
+
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+  }
+
+  [aria-invalid='true'] {
+    border-bottom-color: #b3261e;
+  }
+
+  .error {
+    margin-top: 0.35rem;
+    font-size: 0.8125rem;
+    color: #b3261e;
+  }
+
+  .hp {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .required-note {
+    margin-top: 1.5rem;
+    margin-bottom: 1.25rem;
+    font-size: 0.8125rem;
+    color: var(--c-ink-soft);
+  }
+
+  .status {
+    margin-top: 1rem;
+    font-size: var(--fs-small);
+  }
+
+  .status:empty {
+    display: none;
+  }
+
+  .status[data-tone='ok'] {
+    color: #2e6b34;
+  }
+
+  .status[data-tone='error'] {
+    color: #b3261e;
+  }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+
+  if (form) {
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const endpoint = form.dataset.endpoint ?? '';
+    const email = form.dataset.email ?? '';
+    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const fields = ['nombre', 'correo', 'mensaje'] as const;
+
+    const setStatus = (message: string, tone: 'ok' | 'error' | '' = '') => {
+      status.textContent = message;
+      status.dataset.tone = tone;
+    };
+
+    const validate = () => {
+      let firstInvalid: HTMLInputElement | HTMLTextAreaElement | null = null;
+      for (const name of fields) {
+        const input = form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement;
+        const error = form.querySelector<HTMLElement>(`#cf-${name}-error`)!;
+        const valid = input.value.trim() !== '' && input.checkValidity();
+        input.setAttribute('aria-invalid', String(!valid));
+        if (valid) {
+          input.removeAttribute('aria-describedby');
+        } else {
+          input.setAttribute('aria-describedby', error.id);
+        }
+        error.hidden = valid;
+        if (!valid && !firstInvalid) firstInvalid = input;
+      }
+      firstInvalid?.focus();
+      return !firstInvalid;
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      setStatus('');
+      if (!validate()) return;
+
+      const data = new FormData(form);
+      if (String(data.get('_gotcha') ?? '') !== '') return;
+
+      if (!endpoint) {
+        const subject = `Contacto desde el sitio web: ${data.get('nombre')}`;
+        const body = `${data.get('mensaje')}\n\n${data.get('nombre')}\n${data.get('correo')}`;
+        window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        setStatus('Abrimos tu programa de correo con el mensaje listo para enviar.', 'ok');
+        return;
+      }
+
+      submit.disabled = true;
+      setStatus('Enviando…');
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          body: data,
+          headers: { Accept: 'application/json' },
+        });
+        if (!response.ok) throw new Error(String(response.status));
+        form.reset();
+        setStatus('¡Gracias! Recibimos tu mensaje y te responderemos pronto.', 'ok');
+      } catch {
+        setStatus(`No pudimos enviar el mensaje. Escríbenos directamente a ${email}.`, 'error');
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  }
+</script>

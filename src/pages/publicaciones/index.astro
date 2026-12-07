@@ -1,0 +1,43 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import PublicationCard from '@/components/PublicationCard.astro';
+
+const publicaciones = (await getCollection('publicaciones')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+---
+
+<BaseLayout
+  title="Publicaciones"
+  description="Repositorio de publicaciones de la Fundación Territorios Patrimoniales: estudios, rutas patrimoniales y memorias."
+>
+  <PageHeader
+    title="Publicaciones"
+    lead="Repositorio de estudios, rutas y memorias que reúnen los resultados de nuestro trabajo en los territorios."
+  />
+  <section class="container pubs-grid" aria-label="Repositorio de publicaciones">
+    {publicaciones.map((publication, i) => <PublicationCard publication={publication} index={i + 1} />)}
+  </section>
+</BaseLayout>
+
+<style>
+  .pubs-grid {
+    display: grid;
+    gap: 4rem 2.5rem;
+    padding-bottom: var(--section-y);
+  }
+
+  @media (min-width: 40rem) {
+    .pubs-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .pubs-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+</style>

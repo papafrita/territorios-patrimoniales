@@ -1,0 +1,92 @@
+---
+import { Image } from 'astro:assets';
+import type { Noticia } from '@/data/noticias';
+import { formatShortDate } from '@/lib/format';
+
+interface Props {
+  item: Noticia;
+}
+
+const { item } = Astro.props;
+---
+
+<article class="news-card reveal">
+  <time class="label date" datetime={item.date}>{formatShortDate(item.date)}</time>
+  <div class="media">
+    <Image
+      src={item.image}
+      alt={item.alt}
+      widths={[320, 480, 640]}
+      sizes="(min-width: 64rem) 360px, (min-width: 40rem) 45vw, 92vw"
+    />
+  </div>
+  <span class="bar bar--small"></span>
+  <h3>{item.title}</h3>
+  <p>{item.text}</p>
+  {
+    item.tags && item.tags.length > 0 && (
+      <ul class="tags" aria-label="Temas">
+        {item.tags.map((tag) => (
+          <li class="label">{tag}</li>
+        ))}
+      </ul>
+    )
+  }
+</article>
+
+<style>
+  .news-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .date {
+    display: block;
+    margin-bottom: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--c-ink-soft);
+  }
+
+  .media {
+    aspect-ratio: 1;
+    overflow: hidden;
+    margin-bottom: 1rem;
+    background: var(--c-bg-deep);
+  }
+
+  .media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  h3 {
+    margin-top: 0.85rem;
+    font-size: 1.3rem;
+    line-height: 1.25;
+  }
+
+  p {
+    margin-top: 0.75rem;
+    font-size: var(--fs-small);
+    color: var(--c-ink-soft);
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+  }
+
+  .tags li {
+    padding: 0.2rem 0.5rem;
+    border: 1px solid var(--c-line);
+    border-radius: 2px;
+    font-size: 0.6875rem;
+    color: var(--c-ink-soft);
+  }
+</style>

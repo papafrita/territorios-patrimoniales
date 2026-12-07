@@ -1,0 +1,94 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { pad } from '@/lib/format';
+import { url } from '@/lib/url';
+
+interface Props {
+  publication: CollectionEntry<'publicaciones'>;
+  index: number;
+}
+
+const { publication, index } = Astro.props;
+const { title, summary, cover, coverAlt } = publication.data;
+const href = url(`/publicaciones/${publication.id}`);
+---
+
+<article class="pub-card reveal">
+  <p class="number" aria-hidden="true">{pad(index)}</p>
+  <a class="cover" href={href} tabindex="-1" aria-hidden="true">
+    <Image
+      src={cover}
+      alt={coverAlt}
+      widths={[260, 400, 520]}
+      sizes="(min-width: 64rem) 260px, (min-width: 40rem) 40vw, 70vw"
+    />
+  </a>
+  <span class="bar bar--small"></span>
+  <h2 class="title"><a href={href}>{title}</a></h2>
+  <p class="summary">{summary}</p>
+  <a class="btn" href={href} aria-label={`Ver publicación: ${title}`}>Ver publicación</a>
+</article>
+
+<style>
+  .pub-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .number {
+    font-family: var(--f-label);
+    font-size: 2.25rem;
+    line-height: 1;
+    color: var(--c-ink-soft);
+    margin-bottom: 0.9rem;
+  }
+
+  .cover {
+    display: block;
+    width: 100%;
+    max-width: 17rem;
+    aspect-ratio: 0.71;
+    overflow: hidden;
+    margin-bottom: 1.25rem;
+    background: var(--c-bg-deep);
+    box-shadow: 0 18px 30px -18px rgb(27 32 36 / 0.45);
+    transition: transform 0.4s var(--ease);
+  }
+
+  .cover:hover {
+    transform: translateY(-4px);
+  }
+
+  .cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .title {
+    margin-top: 0.75rem;
+    font-size: 1.35rem;
+    line-height: 1.22;
+  }
+
+  .title a {
+    text-decoration: none;
+  }
+
+  .title a:hover {
+    text-decoration: underline;
+  }
+
+  .summary {
+    margin-top: 0.9rem;
+    margin-bottom: 1.5rem;
+    font-size: var(--fs-small);
+    color: var(--c-ink-soft);
+  }
+
+  .btn {
+    margin-top: auto;
+  }
+</style>

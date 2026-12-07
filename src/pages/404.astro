@@ -1,0 +1,52 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Contours from '@/components/Contours.astro';
+import Icon from '@/components/Icon.astro';
+import { url } from '@/lib/url';
+---
+
+<BaseLayout title="Página no encontrada">
+  <section class="section not-found">
+    <Contours class="nf-contours" variant="b" />
+    <div class="container">
+      <p class="label">Error 404</p>
+      <h1>Este camino no aparece en el mapa.</h1>
+      <p class="lead">La página que buscas no existe o cambió de lugar.</p>
+      <a class="btn btn--primary" href={url('/')}>Volver al inicio <Icon name="arrow-right" /></a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    overflow: hidden;
+    min-height: 60vh;
+  }
+
+  .nf-contours {
+    position: absolute;
+    right: -10%;
+    top: -10%;
+    width: min(70vw, 560px);
+  }
+
+  .container {
+    position: relative;
+  }
+
+  .label {
+    color: var(--c-primary-ink);
+  }
+
+  h1 {
+    max-width: 16ch;
+    margin-top: 1rem;
+    font-size: var(--fs-h1);
+  }
+
+  .lead {
+    margin-top: 1.25rem;
+    margin-bottom: 2rem;
+    color: var(--c-ink-soft);
+  }
+</style>

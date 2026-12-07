@@ -1,0 +1,69 @@
+---
+/**
+ * Líneas orgánicas superpuestas, derivadas del isotipo de la Fundación.
+ * Uso decorativo: siempre aria-hidden y sin capturar eventos.
+ */
+interface Props {
+  class?: string;
+  variant?: 'a' | 'b';
+}
+
+const { class: className, variant = 'a' } = Astro.props;
+---
+
+<svg
+  class:list={['contours', className]}
+  viewBox="0 0 600 600"
+  fill="none"
+  stroke="currentColor"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+>
+  {
+    variant === 'a' ? (
+      <>
+        <path
+          stroke-width="16"
+          d="M118 150c62-48 210-36 330-30 70 4 98 46 72 108-34 90-88 186-158 246-60 50-170 48-222-4-50-50-60-138-52-222 4-48 2-76 30-98Z"
+        />
+        <path
+          stroke-width="3"
+          d="M206 58c70-24 140 66 206 146 66 80 162 128 138 222-22 82-150 136-250 126C188 542 76 482 58 380 40 280 136 82 206 58Z"
+        />
+        <path
+          stroke-width="9"
+          d="M236 236c58-28 146-12 186 46 40 58 10 128-60 146-68 18-148-10-170-68-20-56-12-98 44-124Z"
+        />
+        <path
+          stroke-width="2"
+          d="M84 306c34-84 178-120 250-40 72 82-34 210-114 236-82 26-170-110-136-196Z"
+        />
+      </>
+    ) : (
+      <>
+        <path
+          stroke-width="14"
+          d="M160 92c40-30 92-8 128 30 30 32 80 48 130 46 64-2 104 46 92 112-14 78-40 150-106 196-70 50-190 52-252 2-58-46-70-140-62-226 6-70 30-130 70-160Z"
+        />
+        <path
+          stroke-width="3"
+          d="M96 222c10-92 120-160 230-152 112 8 214 92 216 196 2 106-92 218-212 236-126 18-246-80-234-280Z"
+        />
+        <path
+          stroke-width="6"
+          d="M212 270c20-50 104-74 158-38 56 38 60 120 6 160-54 38-140 30-166-26-12-28-10-66 2-96Z"
+        />
+      </>
+    )
+  }
+</svg>
+
+<style>
+  .contours {
+    pointer-events: none;
+    user-select: none;
+    color: var(--c-surface);
+  }
+</style>

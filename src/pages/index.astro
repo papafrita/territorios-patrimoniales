@@ -1,0 +1,509 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Contours from '@/components/Contours.astro';
+import Icon from '@/components/Icon.astro';
+import { url } from '@/lib/url';
+import PersonCard from '@/components/PersonCard.astro';
+import { site } from '@/data/site';
+import { cifras } from '@/data/fundacion';
+import { equipoFundador, equipoColaborador } from '@/data/equipo';
+import { instituciones } from '@/data/instituciones';
+import heroImage from '@/assets/fotos/comunidad-llamas.jpg';
+---
+
+<BaseLayout>
+  <!-- Portada -->
+  <section class="hero" aria-labelledby="hero-title">
+    <Contours class="hero-contours" />
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <h1 id="hero-title">
+          El territorio rural es <em>diversidad</em> cultural.
+        </h1>
+        <p class="lead">
+          Trabajamos con las comunidades para conservar su arquitectura, sus paisajes y sus
+          memorias.
+        </p>
+
+        <div class="hero-links">
+          {
+            site.featuredVideo.url && (
+              <a
+                class="hero-video"
+                href={site.featuredVideo.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Icon name="play" />
+                <span>
+                  <strong>Ver video</strong>
+                  {site.featuredVideo.title}
+                </span>
+              </a>
+            )
+          }
+          <div class="hero-social">
+            <span class="label">Síguenos</span>
+            <ul>
+              {
+                site.social.map((network) => (
+                  <li>
+                    <a href={network.url} target="_blank" rel="noopener noreferrer">
+                      {network.name}
+                      <span class="visually-hidden">(se abre en una pestaña nueva)</span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <figure class="hero-media">
+        <span class="hero-sun" aria-hidden="true"></span>
+        <Image
+          src={heroImage}
+          alt="Una mujer y un joven pastores caminan junto a su rebaño de llamas en el altiplano"
+          widths={[480, 720, 960, 1080]}
+          sizes="(min-width: 64rem) 460px, (min-width: 40rem) 60vw, 92vw"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </figure>
+    </div>
+
+    <a class="scroll-cue" href="#cifras">
+      <Icon name="arrow-down" />
+      <span class="visually-hidden">Ir a las cifras del territorio rural</span>
+    </a>
+  </section>
+
+  <!-- Cifras -->
+  <section id="cifras" class="section stats" aria-labelledby="cifras-title">
+    <div class="container">
+      <h2 id="cifras-title" class="label stats-title">Chile rural en cifras</h2>
+      <dl class="stats-grid">
+        {
+          cifras.map((cifra) => (
+            <div class="stat reveal">
+              <dt>{cifra.value}</dt>
+              <dd>
+                {cifra.text}
+                {cifra.source && <span class="source"> ({cifra.source})</span>}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <!-- Equipo -->
+  <section id="equipo" class="section section--deep team" aria-labelledby="equipo-title">
+    <Contours class="team-contours" variant="b" />
+    <div class="container team-grid">
+      <div class="team-intro">
+        <h2 id="equipo-title">Equipo fundador</h2>
+        <span class="bar"></span>
+        <p class="team-quote">
+          Nos reúne <strong>el patrimonio</strong> de los territorios rurales.
+        </p>
+      </div>
+      <div class="people people--founders">
+        {equipoFundador.map((person) => <PersonCard person={person} />)}
+      </div>
+    </div>
+
+    <div id="equipo-colaborador" class="container team-grid team-grid--collab">
+      <div class="team-intro">
+        <h2>Equipo colaborador</h2>
+        <span class="bar"></span>
+      </div>
+      <div class="people">
+        {equipoColaborador.map((person) => <PersonCard person={person} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- Instituciones amigas -->
+  <section class="section partners" aria-labelledby="instituciones-title">
+    <div class="container">
+      <h2 id="instituciones-title">Instituciones amigas</h2>
+      <ul class="partners-panel reveal">
+        {
+          instituciones.map((inst) => (
+            <li>
+              <div class="partner-logo">
+                <Image src={inst.logo} alt="" height={96} densities={[1, 2]} />
+              </div>
+              <span>{inst.name}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Llamado a contacto -->
+  <section class="section section--tight cta" aria-labelledby="cta-title">
+    <div class="container cta-inner">
+      <h2 id="cta-title">
+        Conversemos sobre <strong>el patrimonio</strong> de tu comunidad.
+      </h2>
+      <a class="btn btn--primary" href={url('/contacto')}>
+        Escríbenos
+        <Icon name="arrow-right" />
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* ---------- Portada ---------- */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding-top: clamp(1rem, 3vw, 2.5rem);
+    padding-bottom: clamp(4.5rem, 8vw, 6rem);
+  }
+
+  .hero-contours {
+    position: absolute;
+    left: -14%;
+    bottom: -18%;
+    width: min(70vw, 620px);
+    opacity: 0.9;
+  }
+
+  .hero-grid {
+    position: relative;
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+
+  .hero h1 {
+    font-size: var(--fs-display);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    max-width: 12ch;
+  }
+
+  .hero h1 em {
+    color: var(--c-primary-strong);
+  }
+
+  .hero .lead {
+    max-width: 30ch;
+    margin-top: 1.75rem;
+    font-family: var(--f-head);
+    font-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
+    line-height: 1.45;
+  }
+
+  .hero-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.5rem 2.5rem;
+    margin-top: 2.5rem;
+  }
+
+  .hero-video {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+    font-size: var(--fs-small);
+    line-height: 1.3;
+  }
+
+  .hero-video :global(svg) {
+    width: 2.5rem;
+    height: 2.5rem;
+    color: var(--c-primary-strong);
+  }
+
+  .hero-video strong {
+    display: block;
+  }
+
+  .hero-social {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .hero-social .label {
+    color: var(--c-ink-soft);
+  }
+
+  .hero-social ul {
+    display: flex;
+    gap: 1.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .hero-social a {
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .hero-social a:hover {
+    text-decoration: underline;
+  }
+
+  .hero-media {
+    position: relative;
+    margin: 0;
+    justify-self: center;
+    width: min(100%, 460px);
+  }
+
+  .hero-media img {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    box-shadow: 0 30px 60px -30px rgb(27 32 36 / 0.5);
+  }
+
+  .hero-sun {
+    position: absolute;
+    top: -2.5rem;
+    right: -2.5rem;
+    width: clamp(6rem, 14vw, 9.5rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--c-primary);
+  }
+
+  .scroll-cue {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 1.5rem;
+    display: none;
+    place-items: center;
+    width: 3rem;
+    height: 5.5rem;
+    border: 1px solid var(--c-ink);
+    border-radius: 999px;
+    color: var(--c-ink);
+  }
+
+  .scroll-cue :global(svg) {
+    width: 1.3rem;
+    transition: transform 0.3s var(--ease);
+  }
+
+  .scroll-cue:hover :global(svg) {
+    transform: translateY(4px);
+  }
+
+  @media (min-width: 64rem) {
+    .hero {
+      padding-bottom: 7rem;
+    }
+
+    .hero-grid {
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 4rem;
+    }
+
+    .hero-media {
+      justify-self: end;
+      margin-right: 2.5rem;
+    }
+
+    .scroll-cue {
+      display: grid;
+    }
+  }
+
+  /* ---------- Cifras ---------- */
+  .stats-title {
+    margin-bottom: 2.5rem;
+    color: var(--c-ink-soft);
+  }
+
+  .stats-grid {
+    display: grid;
+    gap: 2.5rem;
+    margin: 0;
+  }
+
+  .stat {
+    padding-left: 1.5rem;
+    border-left: 1px solid var(--c-line);
+  }
+
+  .stat dt {
+    font-family: var(--f-head);
+    font-size: clamp(3rem, 2.4rem + 2.4vw, 4.5rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .stat dd {
+    margin: 0.9rem 0 0;
+    max-width: 22ch;
+    font-size: 1.125rem;
+    line-height: 1.45;
+  }
+
+  .source {
+    color: var(--c-ink-soft);
+  }
+
+  @media (min-width: 40rem) {
+    .stats-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 3rem 2rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .stats-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  /* ---------- Equipo ---------- */
+  .team {
+    overflow: hidden;
+  }
+
+  .team-contours {
+    position: absolute;
+    right: -12%;
+    top: 4%;
+    width: min(60vw, 560px);
+    opacity: 0.7;
+  }
+
+  .team-grid {
+    position: relative;
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .team-grid--collab {
+    margin-top: clamp(4rem, 8vw, 6rem);
+  }
+
+  .team-intro h2 {
+    font-size: var(--fs-h2);
+  }
+
+  .team-intro .bar {
+    margin-top: 1.75rem;
+  }
+
+  .team-quote {
+    margin-top: 1.75rem;
+    max-width: 14ch;
+    font-family: var(--f-head);
+    font-size: clamp(1.8rem, 1.4rem + 1.6vw, 2.6rem);
+    line-height: 1.15;
+    color: var(--c-primary-strong);
+  }
+
+  .team-quote strong {
+    font-weight: 600;
+  }
+
+  .people {
+    display: grid;
+    gap: 3rem 2rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  }
+
+  @media (min-width: 64rem) {
+    .team-grid {
+      grid-template-columns: 0.8fr 2fr;
+      gap: 4rem;
+    }
+
+    .team-intro {
+      position: sticky;
+      top: 2rem;
+      align-self: start;
+    }
+
+    .people {
+      grid-template-columns: repeat(2, minmax(0, 17rem));
+      gap: 3.5rem 3rem;
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .people--founders {
+      grid-template-columns: repeat(2, minmax(0, 17rem));
+    }
+  }
+
+  /* ---------- Instituciones ---------- */
+  .partners h2 {
+    margin-bottom: 2rem;
+  }
+
+  .partners-panel {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 2.5rem 1.5rem;
+    list-style: none;
+    margin: 0;
+    padding: clamp(2rem, 5vw, 4rem);
+    background: #fff;
+  }
+
+  .partners-panel li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+    text-align: center;
+    font-size: var(--fs-small);
+  }
+
+  .partner-logo {
+    display: grid;
+    place-items: center;
+    height: 6rem;
+    width: 100%;
+  }
+
+  .partner-logo img {
+    max-height: 100%;
+    max-width: 85%;
+    width: auto;
+    object-fit: contain;
+  }
+
+  /* ---------- Llamado ---------- */
+  .cta {
+    border-top: 1px solid var(--c-line);
+  }
+
+  .cta-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  .cta h2 {
+    max-width: 20ch;
+    font-size: var(--fs-h2);
+  }
+
+  .cta h2 strong {
+    font-weight: 600;
+    color: var(--c-primary-strong);
+  }
+</style>
